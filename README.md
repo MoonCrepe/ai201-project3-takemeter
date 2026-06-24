@@ -22,7 +22,7 @@ Posts primarily sharing a personal experience, opinion, frustration, success, or
 Examples:
 
 * "The buses were terrible today."
-* "My Engineering GPA..."
+* "gonna get a b in a class that was supposed to be an easy a😞"
 
 ### information
 
@@ -31,21 +31,21 @@ Posts providing announcements, opportunities, events, resources, updates, or new
 Examples:
 
 * "Registration opens Monday."
-* "Public Service Announcement!!"
+* "CONGRATULATIONS TO THE CLASS OF 2026!!"
 
 ## Dataset
 
-Total examples: 199
+Total examples: 200
 
 Label distribution:
 
 | Label            | Count |
 | ---------------- | ----- |
 | advice_request   | 114   |
-| information      | 53    |
+| information      | 54    |
 | experience_share | 32    |
 
-The dataset was manually collected from public posts on r/rutgers and manually labeled according to the label definitions above.
+The dataset was manually collected from public posts on the Rutgers subreddit and manually labeled according to the definitions above.
 
 ## Model
 
@@ -61,24 +61,42 @@ The model was fine-tuned using HuggingFace Transformers on Google Colab with a T
 
 ## Baseline Model
 
-The baseline classifier used Groq's Llama 3.3 70B model in a zero-shot setting. The model was provided with the label definitions and asked to classify each test example without task-specific training.
+The baseline classifier used Groq's Llama 3.3 70B model in a zero-shot setting.
 
-Baseline Accuracy: 93.3%
+### Baseline Results
+
+| Label            | Precision | Recall | F1   |
+| ---------------- | --------- | ------ | ---- |
+| advice_request   | 0.94      | 0.94   | 0.94 |
+| experience_share | 0.80      | 0.80   | 0.80 |
+| information      | 0.88      | 0.88   | 0.88 |
+
+Overall Accuracy: **90.0%**
 
 ## Fine-Tuned Model Results
 
-Fine-Tuned DistilBERT Accuracy: 56.7%
+| Label            | Precision | Recall | F1   |
+| ---------------- | --------- | ------ | ---- |
+| advice_request   | 0.57      | 1.00   | 0.72 |
+| experience_share | 0.00      | 0.00   | 0.00 |
+| information      | 0.00      | 0.00   | 0.00 |
 
-## Comparison
+Overall Accuracy: **56.7%**
 
-| Model                              | Accuracy |
-| ---------------------------------- | -------- |
-| Llama 3.3 70B (Zero-Shot Baseline) | 93.3%    |
-| Fine-Tuned DistilBERT              | 56.7%    |
+## Model Comparison
 
-The fine-tuned model performed significantly worse than the zero-shot baseline.
+| Model                          | Accuracy |
+| ------------------------------ | -------- |
+| Groq Llama 3.3 70B (Zero-Shot) | 90.0%    |
+| Fine-Tuned DistilBERT          | 56.7%    |
+
+Fine-tuning regression: **-33.3%**
+
+The fine-tuned model performed substantially worse than the baseline model.
 
 ## Confusion Matrix
+
+![Confusion Matrix](confusion_matrix.png)
 
 | True Label       | Predicted Advice | Predicted Experience | Predicted Information |
 | ---------------- | ---------------- | -------------------- | --------------------- |
@@ -86,7 +104,7 @@ The fine-tuned model performed significantly worse than the zero-shot baseline.
 | experience_share | 5                | 0                    | 0                     |
 | information      | 8                | 0                    | 0                     |
 
-The model predicted every test example as advice_request.
+The confusion matrix shows that the model predicted every test example as advice_request.
 
 ## Error Analysis
 
@@ -98,17 +116,17 @@ True Label: information
 
 Predicted Label: advice_request
 
-The model appears to associate academic topics with requests for help, causing announcements to be misclassified.
+This title contains little context. The model appears to associate academic topics with advice requests instead of announcements.
 
 ### Error 2
 
-Post: "Research participants"
+Post: "DON'T get an English degree here. Please."
 
-True Label: information
+True Label: experience_share
 
 Predicted Label: advice_request
 
-The title contains very little context. Without the post body, the model could not identify that it was advertising a research opportunity.
+Although the post is sharing a personal opinion and experience, the wording resembles advice, causing the model to misclassify it.
 
 ### Error 3
 
@@ -118,20 +136,29 @@ True Label: experience_share
 
 Predicted Label: advice_request
 
-Although phrased as a question, the post is primarily expressing frustration rather than asking for advice. The model relied on question wording rather than intent.
+The model relied heavily on the question format and failed to recognize that the post was expressing frustration rather than seeking advice.
 
 ## Reflection
 
-I intended the model to distinguish between advice requests, personal experiences, and informational posts. However, the fine-tuned model learned a strong bias toward the majority class, advice_request. The confusion matrix showed that the model predicted every test example as advice_request.
+I intended the model to distinguish between advice requests, personal experiences, and informational posts. However, the fine-tuned model learned a strong bias toward the majority class, advice_request. The confusion matrix shows that the model predicted every test example as advice_request.
 
-The baseline Llama model substantially outperformed the fine-tuned model. This suggests that the dataset was too small and imbalanced for DistilBERT to learn reliable distinctions between the three classes. Future improvements would include collecting more examples, balancing the labels, and including full post text rather than only titles.
+The baseline Groq model significantly outperformed the fine-tuned DistilBERT model. This suggests that the dataset was too small and somewhat imbalanced for effective fine-tuning. Additional training examples and a more balanced dataset would likely improve performance.
+
+## Repository Files
+
+* planning.md
+* README.md
+* rutgers_dataset.csv
+* evaluation_results.json
+* confusion_matrix.png
 
 ## AI Usage
 
 ChatGPT was used to:
 
-1. Review and refine label definitions.
-2. Help identify ambiguous edge cases between labels.
-3. Assist with interpretation of model evaluation results and error patterns.
+1. Explain the project requirements and Colab notebook.
+2. Help troubleshoot training and dataset issues.
+3. Assist in understanding evaluation metrics and confusion matrices.
+4. Help analyze model failures and organize the final report.
 
-All labels in the final dataset were reviewed and assigned manually by the author.
+All dataset labels were reviewed and assigned manually by the author.
